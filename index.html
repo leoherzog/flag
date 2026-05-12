@@ -26,7 +26,7 @@
     const card = document.getElementById('card');
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     try {
-      const { id } = await fetch('https://mastodon.social/api/v1/accounts/lookup?acct=whatflagisthat').then(r => r.json());
+      const { id, url: accountUrl } = await fetch('https://mastodon.social/api/v1/accounts/lookup?acct=whatflagisthat').then(r => r.json());
       const [status] = await fetch(`https://mastodon.social/api/v1/accounts/${id}/statuses?limit=1&exclude_replies=true&exclude_reblogs=true`).then(r => r.json());
       const image = status.media_attachments?.find(m => m.type === 'image');
       const date = new Date(status.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -41,6 +41,7 @@
         ${image ? `<img src="${esc(image.url)}" alt="${esc(image.description ?? '')}">` : ''}
         <footer><small><a href="${esc(status.url)}" target="_blank" rel="noopener">${date}</a></small></footer>
       `;
+      card.insertAdjacentHTML('afterend', `<p><a href="${esc(accountUrl)}" target="_blank" rel="noopener">See previous flags &rarr;</a></p>`);
     } catch {
       card.innerHTML = `<p><a href="https://mastodon.social/@whatflagisthat" target="_blank" rel="noopener">See the latest posts &rarr;</a></p>`;
     } finally {
