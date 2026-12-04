@@ -10,6 +10,7 @@
   <style>
     main { max-width: 40rem; }
     article img { display: block; margin-inline: auto; max-width: 100%; max-height: 70vh; border-radius: var(--femto-border-radius); }
+    article .images { display: grid; gap: 1rem; }
     article header h1 { margin-bottom: 0; }
     article footer { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
     nav strong svg { width: 1.25em; height: 1.25em; vertical-align: -0.2em; margin-right: 0.25em; }
@@ -29,7 +30,7 @@
       const { id, url: accountUrl } = await fetch('https://mastodon.social/api/v1/accounts/lookup?acct=whatflagisthat').then(r => r.json());
       const [status] = await fetch(`https://mastodon.social/api/v1/accounts/${id}/statuses?limit=1&exclude_replies=true`).then(r => r.json());
       const post = status.reblog ?? status; // boosts wrap the original post in `reblog`
-      const image = post.media_attachments?.find(m => m.type === 'image');
+      const images = post.media_attachments?.filter(m => m.type === 'image') ?? [];
       const date = new Date(status.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
       const body = document.createElement('div');
       body.innerHTML = post.content;
@@ -39,7 +40,7 @@
       card.innerHTML = `
         <header><h1>${esc(title)}</h1></header>
         ${body.innerHTML}
-        ${image ? `<img src="${esc(image.url)}" alt="${esc(image.description ?? '')}">` : ''}
+        ${images.length ? `<div class="images">${images.map(m => `<img src="${esc(m.url)}" alt="${esc(m.description ?? '')}">`).join('')}</div>` : ''}
         <footer><small><a href="${esc(post.url)}" target="_blank" rel="noopener">${date}</a></small></footer>
       `;
       card.insertAdjacentHTML('afterend', `<p><a href="${esc(accountUrl)}" target="_blank" rel="noopener">See previous flags &rarr;</a></p>`);
